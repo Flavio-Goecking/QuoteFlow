@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Client | QuoteFlow</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <main class="container">
+        <h1>New Client</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="message {{ category }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <form
+            action="{{ url_for('clients.create_client') }}"
+            method="post"
+        >
+            <label for="name">Name</label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                value="{{ name or '' }}"
+                maxlength="120"
+                required
+            >
+
+            <label for="email">Email</label>
+            <input
+                id="email"
+                name="email"
+                type="email"
+                value="{{ email or '' }}"
+                maxlength="120"
+                required
+            >
+
+            <label for="phone">Phone</label>
+            <input
+                id="phone"
+                name="phone"
+                type="tel"
+                value="{{ phone or '' }}"
+                maxlength="20"
+            >
+
+            <button type="submit">Create client</button>
+        </form>
+
+        <a href="{{ url_for('clients.list_clients') }}">
+            Back to clients
+        </a>
+    </main>
+</body>
+</html>

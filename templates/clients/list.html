@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clients | QuoteFlow</title>
+</head>
+<body>
+    <h1>Clients</h1>
+
+    <a href="{{ url_for('clients.new_client') }}">
+        Add client
+    </a>
+
+    {% if clients %}
+        <ul>
+            {% for client in clients %}
+                <li>{{ client.name }} — {{ client.email }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No clients registered yet.</p>
+    {% endif %}
+</body>
+</html>
