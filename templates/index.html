@@ -1,1 +1,17 @@
-hello world!!!
+{% extends "base.html" %}
+
+{% block title %}Home | QuoteFlow{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <h1>Professional quotes made simple.</h1>
+
+        <p>
+            Manage clients and create professional quotes in one place.
+        </p>
+
+        <a class="button" href="{{ url_for('clients.new_client') }}">
+            Add your first client
+        </a>
+    </section>
+{% endblock %}

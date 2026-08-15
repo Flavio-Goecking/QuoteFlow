@@ -1,24 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Clients | QuoteFlow</title>
-</head>
-<body>
-    <h1>Clients</h1>
+{% extends "base.html" %}
 
-    <a href="{{ url_for('clients.new_client') }}">
-        Add client
-    </a>
+{% block title %}Clients | QuoteFlow{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1>Clients</h1>
+            <p>Manage your registered clients.</p>
+        </div>
+
+        <a class="button" href="{{ url_for('clients.new_client') }}">
+            Add client
+        </a>
+    </div>
 
     {% if clients %}
-        <ul>
+        <div class="client-list">
             {% for client in clients %}
-                <li>{{ client.name }} — {{ client.email }}</li>
+                <article class="client-card">
+                    <h2>{{ client.name }}</h2>
+                    <p>{{ client.email }}</p>
+
+                    {% if client.phone %}
+                        <p>{{ client.phone }}</p>
+                    {% endif %}
+                </article>
             {% endfor %}
-        </ul>
+        </div>
     {% else %}
-        <p>No clients registered yet.</p>
+        <div class="empty-state">
+            <h2>No clients yet</h2>
+            <p>Add your first client to start creating quotes.</p>
+        </div>
     {% endif %}
-</body>
-</html>
+{% endblock %}
