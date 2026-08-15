@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from extensions import db
-from models import Client
+from models import Client, client
 
 
 clients_bp = Blueprint(
@@ -58,4 +58,14 @@ def create_client():
     db.session.commit()
 
     flash("Client created successfully.", "success")
+    return redirect(url_for("clients.list_clients"))
+
+@clients_bp.route("/<int:client_id>/delete", methods=["POST"])
+def delete_client(client_id):
+    client = db.get_or_404(Client, client_id)
+
+    db.session.delete(client)
+    db.session.commit()
+
+    flash("Client deleted successfully.", "success")
     return redirect(url_for("clients.list_clients"))
