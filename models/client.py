@@ -15,6 +15,12 @@ class Client(db.Model):
     state = db.Column(db.String(120))
     db.PrimaryKeyConstraint("id"),
     db.UniqueConstraint("email")
+    
+    quotes = db.relationship(
+    "Quote",
+    back_populates="client",
+    cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Client {self.name}>"
