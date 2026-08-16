@@ -3,62 +3,255 @@
 {% block title %}New Client | QuoteFlow{% endblock %}
 
 {% block content %}
-    <div class="form-wrapper">
-        <h1>New client</h1>
-        <p>Add a client to your workspace.</p>
+<div class="form-wrapper">
+    <h1>New client</h1>
+    <p>Add a client to your workspace.</p>
 
-        <form
-            class="client-form"
-            action="{{ url_for('clients.create_client') }}"
-            method="post"
+    <form
+        class="client-form"
+        action="{{ url_for('clients.create_client') }}"
+        method="post"
+    >
+        <label for="name">Name</label>
+        <input
+            id="name"
+            name="name"
+            type="text"
+            value="{{ name or '' }}"
+            maxlength="120"
+            required
         >
-            <label for="name">Name</label>
-            <input
-                id="name"
-                name="name"
-                type="text"
-                value="{{ name or '' }}"
-                maxlength="120"
-                required
-            >
-            <label for="surname">Surname</label>
-            <input
-                id="surname"
-                name="surname"
-                type="text"
-                value="{{ surname or '' }}"
-                maxlength="120"
-                required
-            >
 
-            <label for="email">Email</label>
-            <input
-                id="email"
-                name="email"
-                type="email"
-                value="{{ email or '' }}"
-                maxlength="120"
-                required
-            >
+        <label for="surname">Surname</label>
+        <input
+            id="surname"
+            name="surname"
+            type="text"
+            value="{{ surname or '' }}"
+            maxlength="120"
+            required
+        >
 
-            <label for="phone">Phone</label>
+        <label for="email">Email</label>
+        <input
+            id="email"
+            name="email"
+            type="email"
+            value="{{ email or '' }}"
+            maxlength="120"
+            required
+        >
+
+        <label for="phone">Phone</label>
+        <input
+            id="phone"
+            name="phone"
+            type="tel"
+            value="{{ phone or '' }}"
+            maxlength="20"
+        >
+
+        <label for="country_code">Country</label>
+        <select
+            id="country_code"
+            name="country_code"
+            required
+        >
+            <option value="">Select a country</option>
+
+            <option
+                value="BR"
+                {% if country_code == "BR" %}selected{% endif %}
+            >
+                Brazil
+            </option>
+
+            <option
+                value="US"
+                {% if country_code == "US" %}selected{% endif %}
+            >
+                United States
+            </option>
+
+            <option
+                value="CA"
+                {% if country_code == "CA" %}selected{% endif %}
+            >
+                Canada
+            </option>
+
+            <option
+                value="GB"
+                {% if country_code == "GB" %}selected{% endif %}
+            >
+                United Kingdom
+            </option>
+
+            <option
+                value="DE"
+                {% if country_code == "DE" %}selected{% endif %}
+            >
+                Germany
+            </option>
+
+            <option
+                value="FR"
+                {% if country_code == "FR" %}selected{% endif %}
+            >
+                France
+            </option>
+        </select>
+
+        <label for="postal_code">Postal code</label>
+
+        <div class="postal-code-field">
             <input
-                id="phone"
-                name="phone"
-                type="tel"
-                value="{{ phone or '' }}"
+                id="postal_code"
+                name="postal_code"
+                type="text"
+                value="{{ postal_code or '' }}"
                 maxlength="20"
+                required
             >
 
-            <div class="form-actions">
-                <a href="{{ url_for('clients.list_clients') }}">
-                    Cancel
-                </a>
+            <button
+                id="search-location"
+                type="button"
+            >
+                Find location
+            </button>
+        </div>
 
-                <button type="submit">
-                    Create client
-                </button>
-            </div>
-        </form>
-    </div>
+        <p
+            id="location-error"
+            class="field-error"
+            role="alert"
+        ></p>
+
+        <label for="city">City</label>
+        <input
+            id="city"
+            name="city"
+            type="text"
+            value="{{ city or '' }}"
+            maxlength="120"
+            required
+        >
+
+        <label for="state">State / region</label>
+        <input
+            id="state"
+            name="state"
+            type="text"
+            value="{{ state or '' }}"
+            maxlength="120"
+            required
+        >
+
+        <input
+            id="latitude"
+            name="latitude"
+            type="hidden"
+            value="{{ latitude or '' }}"
+        >
+
+        <input
+            id="longitude"
+            name="longitude"
+            type="hidden"
+            value="{{ longitude or '' }}"
+        >
+
+        <div class="form-actions">
+            <a href="{{ url_for('clients.list_clients') }}">
+                Cancel
+            </a>
+
+            <button type="submit">
+                Create client
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const searchButton =
+        document.getElementById("search-location");
+
+    const countryInput =
+        document.getElementById("country_code");
+
+    const postalCodeInput =
+        document.getElementById("postal_code");
+
+    const cityInput =
+        document.getElementById("city");
+
+    const stateInput =
+        document.getElementById("state");
+
+    const latitudeInput =
+        document.getElementById("latitude");
+
+    const longitudeInput =
+        document.getElementById("longitude");
+
+    const errorElement =
+        document.getElementById("location-error");
+
+    searchButton.addEventListener("click", async () => {
+        const country = countryInput.value;
+        const postalCode = postalCodeInput.value.trim();
+
+        errorElement.textContent = "";
+
+        if (!country || !postalCode) {
+            errorElement.textContent =
+                "Select a country and enter a postal code.";
+
+            return;
+        }
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Searching...";
+
+        try {
+            const params = new URLSearchParams({
+                country: country,
+                postal_code: postalCode
+            });
+
+            const response = await fetch(
+                `{{ url_for('clients.get_location') }}?${params}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    "Location could not be found."
+                );
+            }
+
+            postalCodeInput.value =
+                data.postal_code || postalCode;
+
+            cityInput.value = data.city || "";
+            stateInput.value = data.state || "";
+            latitudeInput.value = data.latitude || "";
+            longitudeInput.value = data.longitude || "";
+        } catch (error) {
+            cityInput.value = "";
+            stateInput.value = "";
+            latitudeInput.value = "";
+            longitudeInput.value = "";
+
+            errorElement.textContent = error.message;
+        } finally {
+            searchButton.disabled = false;
+            searchButton.textContent = "Find location";
+        }
+    });
+</script>
 {% endblock %}

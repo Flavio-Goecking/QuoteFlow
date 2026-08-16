@@ -16,77 +16,73 @@
 
 {% if clients %}
 <div class="client-list">
+    {% set country_names = {
+    "BR": "Brazil",
+    "US": "United States",
+    "CA": "Canada",
+    "GB": "United Kingdom",
+    "DE": "Germany",
+    "FR": "France"
+    } %}
     {% for client in clients %}
-    <article
-        class="client-card client-card--clickable"
-        tabindex="0"
-        role="button"
-        aria-label="View details for {{ client.name }}"
-        onclick="document.getElementById(
+    <article class="client-card client-card--clickable" tabindex="0" role="button"
+        aria-label="View details for {{ client.name }}" onclick="document.getElementById(
             'details-client-{{ client.id }}'
-        ).showModal()"
-        onkeydown="
+        ).showModal()" onkeydown="
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 document.getElementById(
                     'details-client-{{ client.id }}'
                 ).showModal();
             }
-        "
-    >
+        ">
         <h2>{{ client.name }} </h2>
         <p>{{ client.email }}</p>
 
         {% if client.phone %}
-            <p>{{ client.phone }}</p>
+        <p>{{ client.phone }}</p>
         {% endif %}
 
-        <div
-            class="client-actions"
-            onclick="event.stopPropagation()"
-        >
-            <button
-                type="button"
-                class="button button--secondary"
-                onclick="document.getElementById(
+        <div class="client-actions" onclick="event.stopPropagation()">
+            <button type="button" class="button button--secondary" onclick="document.getElementById(
                     'edit-client-{{ client.id }}'
-                ).showModal()"
-            >
+                ).showModal()">
                 Edit client
             </button>
 
-            <form
-                method="post"
-                action="{{ url_for(
+            <form method="post" action="{{ url_for(
                     'clients.delete_client',
                     client_id=client.id
-                ) }}"
-            >
-                <button
-                    type="submit"
-                    class="button button--danger"
-                    onclick="
+                ) }}">
+                <button type="submit" class="button button--danger" onclick="
                         event.stopPropagation();
                         return confirm('Delete this client?');
-                    "
-                >
+                    ">
                     Delete client
                 </button>
             </form>
         </div>
     </article>
 
-    <dialog
-        id="details-client-{{ client.id }}"
-        class="modal details-modal"
-    >
+    <dialog id="details-client-{{ client.id }}" class="modal details-modal">
         <div class="details-content">
             <header class="modal-header">
                 <div>
-                    <span class="modal-label">Client record</span>
-                    <h2>{{ client.name }} {{ client.surname }}</h2>
+                    <span class="modal-label">
+                        Client record
+                    </span>
+
+                    <h2>
+                        {{ client.name }}
+                        {{ client.surname }}
+                    </h2>
+
                     <p>Complete client information</p>
                 </div>
+
+                <button type="button" class="modal-close" aria-label="Close" onclick="this.closest('dialog').close()">
+                    &times;
+                </button>
             </header>
 
             <dl class="client-details">
@@ -102,33 +98,113 @@
 
                 <div>
                     <dt>Email</dt>
-                    <dd>{{ client.email }}</dd>
+                    <dd>
+                        <a href="mailto:{{ client.email }}">
+                            {{ client.email }}
+                        </a>
+                    </dd>
                 </div>
 
                 <div>
                     <dt>Phone</dt>
-                    <dd>{{ client.phone or "Not provided" }}</dd>
+                    <dd>
+                        {% if client.phone %}
+                        <a href="tel:{{ client.phone }}">
+                            {{ client.phone }}
+                        </a>
+                        {% else %}
+                        <span class="not-provided">
+                            Not provided
+                        </span>
+                        {% endif %}
+                    </dd>
                 </div>
+
+                <div class="details-section">
+                    <dt>Location</dt>
+                    <dd></dd>
+                </div>
+
+                <div>
+                    <dt>Country</dt>
+                    <dd>
+                        {% if client.country_code %}
+                        {{ country_names.get(
+                        client.country_code,
+                        client.country_code
+                        ) }}
+                        {% else %}
+                        <span class="not-provided">
+                            Not provided
+                        </span>
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Postal code</dt>
+                    <dd>
+                        {% if client.postal_code %}
+                        {{ client.postal_code }}
+                        {% else %}
+                        <span class="not-provided">
+                            Not provided
+                        </span>
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>City</dt>
+                    <dd>
+                        {% if client.city %}
+                        {{ client.city }}
+                        {% else %}
+                        <span class="not-provided">
+                            Not provided
+                        </span>
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>State / region</dt>
+                    <dd>
+                        {% if client.state %}
+                        {{ client.state }}
+                        {% else %}
+                        <span class="not-provided">
+                            Not provided
+                        </span>
+                        {% endif %}
+                    </dd>
+                </div>
+
+                {% if client.latitude and client.longitude %}
+                <div>
+                    <dt>Coordinates</dt>
+                    <dd>
+                        <a href="https://www.google.com/maps?q={{ client.latitude }},{{ client.longitude }}"
+                            target="_blank" rel="noopener noreferrer">
+                            {{ client.latitude }},
+                            {{ client.longitude }}
+                        </a>
+                    </dd>
+                </div>
+                {% endif %}
             </dl>
 
             <footer class="modal-actions">
-                <button
-                    type="button"
-                    class="button button--secondary"
-                    onclick="this.closest('dialog').close()"
-                >
+                <button type="button" class="button button--secondary" onclick="this.closest('dialog').close()">
                     Close
                 </button>
 
-                <button
-                    type="button"
-                    onclick="
-                        this.closest('dialog').close();
-                        document.getElementById(
-                            'edit-client-{{ client.id }}'
-                        ).showModal();
-                    "
-                >
+                <button type="button" onclick="
+                    this.closest('dialog').close();
+                    document.getElementById(
+                        'edit-client-{{ client.id }}'
+                    ).showModal();
+                ">
                     Edit client
                 </button>
             </footer>

@@ -278,6 +278,47 @@ button:hover {
     background: rgba(183, 74, 42, 0.04);
 }
 
+.client-form select {
+    width: 100%;
+    padding: 22px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    outline: none;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+}
+
+.postal-code-field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.postal-code-field input {
+    min-width: 0;
+}
+
+.postal-code-field button {
+    min-width: 160px;
+    white-space: nowrap;
+}
+
+.field-error {
+    grid-column: 2;
+    margin: 8px 0 4px;
+    color: var(--error);
+    font-size: 0.85rem;
+}
+
+.field-error:empty {
+    display: none;
+}
+
 .form-actions {
     display: flex;
     grid-column: 1 / -1;
@@ -487,12 +528,30 @@ button:hover {
     border-bottom: 1px solid var(--line);
 }
 
-.client-details dt {
+.client-details a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+}
+
+.client-details a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+}
+
+.client-details .details-section {
+    margin-top: 18px;
+    border-bottom-color: var(--ink);
+}
+
+.details-section dt {
+    color: var(--accent);
+}
+
+.not-provided {
     color: var(--muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-style: italic;
 }
 
 .client-details dd {
@@ -500,6 +559,25 @@ button:hover {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.1rem;
     overflow-wrap: anywhere;
+}
+
+
+
+.postal-code-field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+}
+
+.postal-code-field button {
+    white-space: nowrap;
+}
+
+.field-error {
+    min-height: 20px;
+    margin: 4px 0;
+    color: var(--error);
+    font-size: 0.85rem;
 }
 
 @media (max-width: 600px) {

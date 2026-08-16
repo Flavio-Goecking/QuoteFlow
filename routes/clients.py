@@ -1,5 +1,10 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 
+from services.postal_code import (
+    PostalCodeNotFound,
+    PostalCodeServiceUnavailable,
+    find_location
+)
 from extensions import db
 from models import Client
 
@@ -28,6 +33,10 @@ def create_client():
     surname = request.form.get("surname", "").strip()
     email = request.form.get("email", "").strip().lower()
     phone = request.form.get("phone", "").strip()
+    country_code = request.form.get("country_code", "").strip().upper()
+    postal_code = request.form.get("postal_code", "").strip()
+    city = request.form.get("city", "").strip()
+    state = request.form.get("state", "").strip()
 
     if not name or not email:
         flash("Name and email are required.", "error")
@@ -55,7 +64,11 @@ def create_client():
         name=name,
         surname=surname,
         email=email,
-        phone=phone or None
+        phone=phone or None,
+        country_code=country_code or None,
+        postal_code=postal_code or None,
+        city=city or None,
+        state=state or None
     )
 
     db.session.add(client)
@@ -114,3 +127,32 @@ def update_client(client_id):
 
     flash("Client updated successfully.", "success")
     return redirect(url_for("clients.list_clients"))
+
+@clients_bp.route("/location")
+def get_location():
+    country_code = request.args.get("country", "").strip()
+    postal_code = request.args.get("postal_code", "").strip()
+
+    if len(country_code) != 2:
+        return jsonify({
+            "error": "Country code must contain two characters."
+        }), 400
+
+    if not postal_code:
+        return jsonify({
+            "error": "Postal code is required."
+        }), 400
+
+    try:
+        location = find_location(country_code, postal_code)
+        return jsonify(location)
+
+    except PostalCodeNotFound:
+        return jsonify({
+            "error": "Postal code not found."
+        }), 404
+
+    except PostalCodeServiceUnavailable:
+        return jsonify({
+            "error": "Location service is temporarily unavailable."
+        }), 503
