@@ -44,6 +44,10 @@
         {% endif %}
 
         <div class="client-actions" onclick="event.stopPropagation()">
+            <a class="button button--secondary" href="{{ url_for('quotes.list_quotes', client_id=client.id) }}" onclick="event.stopPropagation()">
+                    Quotes
+            </a>
+
             <button type="button" class="button button--secondary" onclick="document.getElementById(
                     'edit-client-{{ client.id }}'
                 ).showModal()">
@@ -180,18 +184,7 @@
                     </dd>
                 </div>
 
-                {% if client.latitude and client.longitude %}
-                <div>
-                    <dt>Coordinates</dt>
-                    <dd>
-                        <a href="https://www.google.com/maps?q={{ client.latitude }},{{ client.longitude }}"
-                            target="_blank" rel="noopener noreferrer">
-                            {{ client.latitude }},
-                            {{ client.longitude }}
-                        </a>
-                    </dd>
-                </div>
-                {% endif %}
+                
             </dl>
 
             <footer class="modal-actions">

@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}
+    New Quote for {{ client.name }} | QuoteFlow
+{% endblock %}
+
+{% block content %}
+<div class="quote-form-wrapper">
+    <header class="quote-form-header">
+        <div>
+            <a
+                class="back-link"
+                href="{{ url_for(
+                    'quotes.list_quotes',
+                    client_id=client.id
+                ) }}"
+            >
+                ← Back to quotes
+            </a>
+
+            <span class="modal-label">New quote</span>
+
+            <h1>
+                {{ client.name }}
+                {{ client.surname }}
+            </h1>
+
+            <p>
+                Create a professional quote for this client.
+            </p>
+        </div>
+    </header>
+
+    <form
+        method="post"
+        action="{{ url_for(
+            'quotes.create_quote',
+            client_id=client.id
+        ) }}"
+        class="quote-form"
+    >
+        <section class="quote-section">
+            <div class="quote-section-heading">
+                <span>01</span>
+
+                <div>
+                    <h2>Quote information</h2>
+                    <p>Define the dates for this quote.</p>
+                </div>
+            </div>
+
+            <div class="quote-fields">
+                <div class="field-group">
+                    <label for="issue_date">Issue date</label>
+
+                    <input
+                        id="issue_date"
+                        name="issue_date"
+                        type="date"
+                        value="{{ issue_date }}"
+                        required
+                    >
+                </div>
+
+                <div class="field-group">
+                    <label for="valid_until">
+                        Valid until
+                    </label>
+
+                    <input
+                        id="valid_until"
+                        name="valid_until"
+                        type="date"
+                        value="{{ valid_until }}"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <section class="quote-section">
+            <div class="quote-section-heading">
+                <span>02</span>
+
+                <div>
+                    <h2>Items</h2>
+                    <p>
+                        Add the products or services included.
+                    </p>
+                </div>
+            </div>
+
+            <div class="quote-items-header">
+                <span>Description</span>
+                <span>Quantity</span>
+                <span>Unit price</span>
+                <span>Subtotal</span>
+                <span></span>
+            </div>
+
+            <div id="quote-items">
+                <div class="quote-item">
+                    <input
+                        name="description"
+                        type="text"
+                        placeholder="Service or product"
+                        maxlength="255"
+                        required
+                    >
+
+                    <input
+                        name="quantity"
+                        type="number"
+                        value="1"
+                        min="1"
+                        step="1"
+                        required
+                    >
+
+                    <input
+                        name="unit_price"
+                        type="number"
+                        value="0.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+
+                    <output class="item-subtotal">
+                        R$ 0,00
+                    </output>
+
+                    <button
+                        type="button"
+                        class="remove-item"
+                        aria-label="Remove item"
+                    >
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <button
+                id="add-item"
+                type="button"
+                class="add-item-button"
+            >
+                + Add item
+            </button>
+
+            <div class="quote-summary">
+                <span>Total</span>
+                <strong id="quote-total">R$ 0,00</strong>
+            </div>
+        </section>
+
+        <section class="quote-section">
+            <div class="quote-section-heading">
+                <span>03</span>
+
+                <div>
+                    <h2>Notes</h2>
+                    <p>
+                        Add conditions or additional information.
+                    </p>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="notes">Additional notes</label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Payment terms, delivery details..."
+                ></textarea>
+            </div>
+        </section>
+
+        <footer class="quote-form-actions">
+            <a
+                href="{{ url_for(
+                    'quotes.list_quotes',
+                    client_id=client.id
+                ) }}"
+            >
+                Cancel
+            </a>
+
+            <button type="submit">
+                Create quote
+            </button>
+        </footer>
+    </form>
+</div>
+
+<template id="quote-item-template">
+    <div class="quote-item">
+        <input
+            name="description"
+            type="text"
+            placeholder="Service or product"
+            maxlength="255"
+            required
+        >
+
+        <input
+            name="quantity"
+            type="number"
+            value="1"
+            min="1"
+            step="1"
+            required
+        >
+
+        <input
+            name="unit_price"
+            type="number"
+            value="0.00"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <output class="item-subtotal">
+            R$ 0,00
+        </output>
+
+        <button
+            type="button"
+            class="remove-item"
+            aria-label="Remove item"
+        >
+            &times;
+        </button>
+    </div>
+</template>
+
+<script>
+    const itemsContainer =
+        document.getElementById("quote-items");
+
+    const itemTemplate =
+        document.getElementById("quote-item-template");
+
+    const addItemButton =
+        document.getElementById("add-item");
+
+    const totalElement =
+        document.getElementById("quote-total");
+
+    const moneyFormatter = new Intl.NumberFormat(
+        "pt-BR",
+        {
+            style: "currency",
+            currency: "BRL"
+        }
+    );
+
+    function calculateTotals() {
+        let total = 0;
+
+        document.querySelectorAll(".quote-item").forEach(
+            (item) => {
+                const quantity =
+                    Number(
+                        item.querySelector(
+                            '[name="quantity"]'
+                        ).value
+                    ) || 0;
+
+                const unitPrice =
+                    Number(
+                        item.querySelector(
+                            '[name="unit_price"]'
+                        ).value
+                    ) || 0;
+
+                const subtotal = quantity * unitPrice;
+
+                item.querySelector(
+                    ".item-subtotal"
+                ).textContent = moneyFormatter.format(
+                    subtotal
+                );
+
+                total += subtotal;
+            }
+        );
+
+        totalElement.textContent =
+            moneyFormatter.format(total);
+    }
+
+    function configureItem(item) {
+        item.querySelectorAll(
+            '[name="quantity"], [name="unit_price"]'
+        ).forEach((input) => {
+            input.addEventListener(
+                "input",
+                calculateTotals
+            );
+        });
+
+        item.querySelector(
+            ".remove-item"
+        ).addEventListener("click", () => {
+            const items =
+                document.querySelectorAll(".quote-item");
+
+            if (items.length === 1) {
+                item.querySelector(
+                    '[name="description"]'
+                ).value = "";
+
+                item.querySelector(
+                    '[name="quantity"]'
+                ).value = "1";
+
+                item.querySelector(
+                    '[name="unit_price"]'
+                ).value = "0.00";
+            } else {
+                item.remove();
+            }
+
+            calculateTotals();
+        });
+    }
+
+    addItemButton.addEventListener("click", () => {
+        const fragment =
+            itemTemplate.content.cloneNode(true);
+
+        const item = fragment.querySelector(".quote-item");
+
+        configureItem(item);
+        itemsContainer.appendChild(fragment);
+        calculateTotals();
+    });
+
+    document.querySelectorAll(".quote-item").forEach(
+        configureItem
+    );
+
+    calculateTotals();
+</script>
+{% endblock %}

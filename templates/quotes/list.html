@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Quotes for {{ client.name }} | QuoteFlow
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a
+            class="back-link"
+            href="{{ url_for('clients.list_clients') }}"
+        >
+            ← Back to clients
+        </a>
+
+        <h1>Quotes</h1>
+
+        <p>
+            Quotes for
+            {{ client.name }}
+            {{ client.surname }}.
+        </p>
+    </div>
+
+    <a
+        class="button"
+        href="{{ url_for(
+            'quotes.new_quote',
+            client_id=client.id
+        ) }}"
+    >
+        New quote
+    </a>
+</div>
+
+{% if quotes %}
+    <div class="quote-list">
+        {% for quote in quotes %}
+            <article class="quote-row">
+                <div>
+                    <span class="quote-number">
+                        {{ quote.number }}
+                    </span>
+                </div>
+
+                <div>
+                    <span class="quote-label">Status</span>
+                    <p>{{ quote.status | capitalize }}</p>
+                </div>
+
+                <div>
+                    <span class="quote-label">Issued</span>
+                    <p>
+                        {{ quote.issue_date.strftime("%d/%m/%Y") }}
+                    </p>
+                </div>
+
+                <div class="quote-total">
+                    <span class="quote-label">Total</span>
+                    <strong>
+                        $ {{ "%.2f" | format(quote.total) }}
+                    </strong>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>No quotes yet</h2>
+
+        <p>
+            Create the first quote for
+            {{ client.name }}.
+        </p>
+    </div>
+{% endif %}
+{% endblock %}
