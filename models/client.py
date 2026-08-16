@@ -9,6 +9,8 @@ class Client(db.Model):
     surname = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
     phone = db.Column(db.String(20))
+    db.PrimaryKeyConstraint("id"),
+    db.UniqueConstraint("email")
 
     def __repr__(self):
         return f"<Client {self.name}>"

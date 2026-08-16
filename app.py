@@ -1,8 +1,7 @@
 from flask import Flask, render_template
 
 from config import Config
-from extensions import db
-from models import Client
+from extensions import db, migrate
 from routes.clients import clients_bp
 
 
@@ -11,10 +10,8 @@ def create_app():
     app.config.from_object(Config)
 
     db.init_app(app)
+    migrate.init_app(app, db)
     app.register_blueprint(clients_bp)
-
-    with app.app_context():
-        db.create_all()
 
     @app.route("/")
     def index():
