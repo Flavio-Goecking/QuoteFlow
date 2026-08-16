@@ -1,0 +1,40 @@
+name: QuoteFlow CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: ci-secret-key
+      DATABASE_URL: sqlite:///ci.db
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Python syntax
+        run: python -m compileall -q .
+
+      - name: Apply database migrations
+        run: flask --app app db upgrade
+
+      - name: Test health endpoint
+        run: |
+          python -c "from app import app; response = app.test_client().get('/health'); assert response.status_code == 200"
