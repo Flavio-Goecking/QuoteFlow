@@ -3,41 +3,194 @@
 {% block title %}Clients | QuoteFlow{% endblock %}
 
 {% block content %}
-    <div class="page-header">
-        <div>
-            <h1>Clients</h1>
-            <p>Manage your registered clients.</p>
-        </div>
-
-        <a class="button" href="{{ url_for('clients.new_client') }}">
-            Add client
-        </a>
+<div class="page-header">
+    <div>
+        <h1>Clients</h1>
+        <p>Manage your registered clients.</p>
     </div>
 
-    {% if clients %}
-        <div class="client-list">
-            {% for client in clients %}
-                <article class="client-card">
-                    <h2>{{ client.name }}</h2>
-                    <p>{{ client.email }}</p>
+    <a class="button" href="{{ url_for('clients.new_client') }}">
+        Add client
+    </a>
+</div>
 
-                    {% if client.phone %}
-                        <p>{{ client.phone }}</p>
-                    {% endif %}
-                    <form method="POST"
-                     action="{{ url_for('clients.delete_client', client_id=client.id) }}" 
-                     style="display: inline;">
-                         <button type="submit" class="button button--secondary"
-                         onClick="return confirm('Are you sure you want to delete this client?');"
-                         >Delete client</button>
-                    </form>
-                </article>
-            {% endfor %}
+{% if clients %}
+<div class="client-list">
+    {% for client in clients %}
+    <article
+        class="client-card client-card--clickable"
+        tabindex="0"
+        role="button"
+        aria-label="View details for {{ client.name }}"
+        onclick="document.getElementById(
+            'details-client-{{ client.id }}'
+        ).showModal()"
+        onkeydown="
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                document.getElementById(
+                    'details-client-{{ client.id }}'
+                ).showModal();
+            }
+        "
+    >
+        <h2>{{ client.name }} </h2>
+        <p>{{ client.email }}</p>
+
+        {% if client.phone %}
+            <p>{{ client.phone }}</p>
+        {% endif %}
+
+        <div
+            class="client-actions"
+            onclick="event.stopPropagation()"
+        >
+            <button
+                type="button"
+                class="button button--secondary"
+                onclick="document.getElementById(
+                    'edit-client-{{ client.id }}'
+                ).showModal()"
+            >
+                Edit client
+            </button>
+
+            <form
+                method="post"
+                action="{{ url_for(
+                    'clients.delete_client',
+                    client_id=client.id
+                ) }}"
+            >
+                <button
+                    type="submit"
+                    class="button button--danger"
+                    onclick="
+                        event.stopPropagation();
+                        return confirm('Delete this client?');
+                    "
+                >
+                    Delete client
+                </button>
+            </form>
         </div>
-    {% else %}
-        <div class="empty-state">
-            <h2>No clients yet</h2>
-            <p>Add your first client to start creating quotes.</p>
+    </article>
+
+    <dialog
+        id="details-client-{{ client.id }}"
+        class="modal details-modal"
+    >
+        <div class="details-content">
+            <header class="modal-header">
+                <div>
+                    <span class="modal-label">Client record</span>
+                    <h2>{{ client.name }} {{ client.surname }}</h2>
+                    <p>Complete client information</p>
+                </div>
+            </header>
+
+            <dl class="client-details">
+                <div>
+                    <dt>Name</dt>
+                    <dd>{{ client.name }}</dd>
+                </div>
+
+                <div>
+                    <dt>Surname</dt>
+                    <dd>{{ client.surname }}</dd>
+                </div>
+
+                <div>
+                    <dt>Email</dt>
+                    <dd>{{ client.email }}</dd>
+                </div>
+
+                <div>
+                    <dt>Phone</dt>
+                    <dd>{{ client.phone or "Not provided" }}</dd>
+                </div>
+            </dl>
+
+            <footer class="modal-actions">
+                <button
+                    type="button"
+                    class="button button--secondary"
+                    onclick="this.closest('dialog').close()"
+                >
+                    Close
+                </button>
+
+                <button
+                    type="button"
+                    onclick="
+                        this.closest('dialog').close();
+                        document.getElementById(
+                            'edit-client-{{ client.id }}'
+                        ).showModal();
+                    "
+                >
+                    Edit client
+                </button>
+            </footer>
         </div>
-    {% endif %}
+    </dialog>
+
+    <dialog id="edit-client-{{ client.id }}" class="modal">
+        <form method="post" action="{{ url_for(
+            'clients.update_client',
+            client_id=client.id
+        ) }}" class="modal-form">
+            <header class="modal-header">
+                <div>
+                    <span class="modal-label">Client record</span>
+                    <h2>Edit client</h2>
+                    <p>Update the client information below.</p>
+                </div>
+            </header>
+
+            <div class="modal-fields">
+                <div class="field-group">
+                    <label for="name-{{ client.id }}">Name</label>
+                    <input id="name-{{ client.id }}" name="name" type="text" value="{{ client.name }}" maxlength="120"
+                        required>
+                </div>
+
+                <div class="field-group">
+                    <label for="surname-{{ client.id }}">Surname</label>
+                    <input id="surname-{{ client.id }}" name="surname" type="text" value="{{ client.surname }}"
+                        maxlength="120" required>
+                </div>
+
+                <div class="field-group field-group--wide">
+                    <label for="email-{{ client.id }}">Email</label>
+                    <input id="email-{{ client.id }}" name="email" type="email" value="{{ client.email }}"
+                        maxlength="120" required>
+                </div>
+
+                <div class="field-group field-group--wide">
+                    <label for="phone-{{ client.id }}">Phone</label>
+                    <input id="phone-{{ client.id }}" name="phone" type="tel" value="{{ client.phone or '' }}"
+                        maxlength="20">
+                </div>
+            </div>
+
+            <footer class="modal-actions">
+                <button type="button" class="button button--secondary" onclick="this.closest('dialog').close()">
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Save changes
+                </button>
+            </footer>
+        </form>
+    </dialog>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No clients yet</h2>
+    <p>Add your first client to start creating quotes.</p>
+</div>
+{% endif %}
 {% endblock %}
