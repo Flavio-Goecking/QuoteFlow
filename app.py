@@ -17,6 +17,13 @@ def create_app():
     @app.route("/")
     def index():
         return render_template("index.html")
+    
+    @app.route("/health")
+    def health():
+        return {
+            "status": "ok",
+            "application": "QuoteFlow"
+        }, 200
 
     return app
 
