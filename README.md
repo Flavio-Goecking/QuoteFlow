@@ -2,7 +2,7 @@
 
 QuoteFlow is a lightweight Flask application for managing clients and creating professional quotes with multiple line items.
 
-[Live demo]((https://quoteflow-6m4i.onrender.com)) · [Source code](https://github.com/Flavio-Goecking/QuoteFlow)
+[Live demo](https://quoteflow-6m4i.onrender.com) · [Source code](https://github.com/Flavio-Goecking/QuoteFlow)
 
 > The free Render service may take a short time to wake up after a period of inactivity.
 
